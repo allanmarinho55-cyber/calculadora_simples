@@ -1,1 +1,89 @@
+<!doctype html>
+<html lang="pt-BR">
+	<head>
+		<meta charset="utf-8">
+		<title>Calculadora Simples</title>
+		<!-- Importação do framework Bootstrap via CDN para estilizar a página com componentes prontos -->
+		<link href="https://cdn.jsdelivr.net/npm/bootstrap@6.0.0-alpha.1/dist/css/bootstrap.min.css" 
+		rel="stylesheet" integrity="sha384-B/GM4XqrwHnWXNOWMbloTmrYXZg10cakYGmpfsR/bbzQ6JAJI4ihuyADKLnBgrCe" 
+		crossorigin="anonymous">
+	</head>
+	
+	<!-- Classe 'container' do Bootstrap centraliza o conteúdo e adiciona margens laterais -->
+	<body class="container my-4">
+		
+		<!-- Formulário com margem (m-2). O 'onsubmit' previne o recarregamento padrão da página ao enviar -->
+		<form class="form m-2" onsubmit="event.preventDefault();">
+			
+			<label class="form-label">Valor A</label> 
+			<!-- Campo de entrada numérico com ID 'v1' para identificação no JavaScript -->
+			<input class="form-control mb-2" type="number" id="v1"/>
+			
+			<label class="form-label">Valor B</label> 
+			<!-- Campo de entrada numérico com ID 'v2' -->
+			<input class="form-control mb-2" type="number" id="v2"/>
+			
+			<label class="form-label">Operação</label> 
+			<!-- Menu de seleção (select) com as opções de operações matemáticas -->
+			<select class="form-select mb-3" id="oper">
+				<option value="0">Somar</option>
+				<option value="1">Subtrair</option>
+				<option value="2">Multiplicar</option>
+				<option value="3">Dividir</option>
+				<option value="4">Exponencial</option>
+			</select>
+			
+			<!-- Botão que aciona a função 'executar()' ao ser clicado -->
+			<button type="button" class="btn btn-primary" onclick="executar()">Executar</button>
+		</form>
+		
+		<!-- Caixa de alerta do Bootstrap para exibir o resultado da operação -->
+		<div class="alert alert-success m-2" id="resp">
+			O resultado aparece aqui
+		</div>
+		
+		<!-- Bloco de código JavaScript responsável pela lógica da calculadora -->
+		<script>
+			// Arrow functions (funções de seta) para as operações matemáticas básicas:
+			const somar = (a, b) => a + b;
+			const subtrair = (a, b) => a - b;
+			const multiplicar = (a, b) => a * b;
+			
+			// Operador ternário para evitar divisão por zero (condição ? se_verdadeiro : se_falso)
+			const dividir = (a, b) => b !== 0 ? a / b : "Erro (divisão por zero)";
+			
+			// Função Math.pow() nativa do JS para calcular a exponenciação (base e expoente)
+			const exponencial = (a, b) => Math.pow(a, b);
 
+			// Função principal executada ao clicar no botão
+			const executar = () => {
+				// document.getElementById busca o elemento HTML pelo ID.
+				// .value pega o valor digitado.
+				// parseFloat converte o texto digitado em um número decimal/inteiro.
+				const a = parseFloat(document.getElementById("v1").value);
+				const b = parseFloat(document.getElementById("v2").value);
+				
+				// .selectedIndex pega a posição numérica (índice) da opção escolhida no <select> (0 para a 1ª, 1 para a 2ª, etc.)
+				const oper = document.getElementById("oper").selectedIndex;
+				
+				// Validação: isNaN (is Not a Number) verifica se o usuário deixou campos em branco ou digitou algo inválido
+				if (isNaN(a) || isNaN(b)) {
+					document.getElementById("resp").innerHTML = "Por favor, preencha ambos os valores.";
+					return; // Para a execução da função aqui caso os dados sejam inválidos
+				}
+
+				// Estrutura de múltiplos operadores ternários aninhados para decidir qual função chamar 
+				// com base no índice da operação selecionada:
+				let resultado = (oper === 0) ? somar(a, b) :         // Se índice for 0 -> soma
+				                (oper === 1) ? subtrair(a, b) :      // Se índice for 1 -> subtrai
+				                (oper === 2) ? multiplicar(a, b) :   // Se índice for 2 -> multiplica
+				                (oper === 3) ? dividir(a, b) :       // Se índice for 3 -> divide
+				                exponencial(a, b);                   // Caso contrário (índice 4) -> exponencial
+
+				// innerHTML altera o conteúdo HTML de dentro da div de resposta.
+				// Uso de Template Literals (crases `` e ${}) para injetar a variável 'resultado' diretamente no texto.
+				document.getElementById("resp").innerHTML = `O resultado da operação é ${resultado}`;
+			}
+		</script>
+	</body>
+</html>
